@@ -2,9 +2,26 @@
   "name": "@llds/git-q",
   "version": "0.1.2",
   "description": "本地 Git 仓库分析 TUI 与命令行工具",
+  "keywords": [
+    "cli",
+    "git",
+    "git-analysis",
+    "git-analytics",
+    "git-statistics",
+    "terminal",
+    "tui",
+    "vue-termui"
+  ],
+  "homepage": "https://github.com/llds66/git-q#readme",
+  "bugs": {
+    "url": "https://github.com/llds66/git-q/issues"
+  },
   "license": "MIT",
   "author": "llds <858400061@qq.com>",
-  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/llds66/git-q.git"
+  },
   "bin": {
     "git-q": "./bin/git-q.js"
   },
@@ -15,48 +32,34 @@
     "LICENSE",
     "snipaaste"
   ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/llds66/git-q.git"
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
   },
-  "homepage": "https://github.com/llds66/git-q#readme",
-  "bugs": {
-    "url": "https://github.com/llds66/git-q/issues"
-  },
-  "keywords": [
-    "git",
-    "git-analysis",
-    "git-statistics",
-    "git-analytics",
-    "terminal",
-    "tui",
-    "cli",
-    "vue-termui"
-  ],
   "scripts": {
     "dev": "node --experimental-ffi --disable-warning=ExperimentalWarning ./node_modules/vite/bin/vite.js",
     "build": "vite build",
     "start": "node --experimental-ffi --disable-warning=ExperimentalWarning dist/main.js",
     "typecheck": "tsc --noEmit",
     "verify": "pnpm typecheck && pnpm build",
-    "prepack": "pnpm verify"
+    "prepack": "pnpm verify",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
   },
   "dependencies": {
-    "@opentui/core": "^0.4.1",
-    "vue": "^3.5.17",
+    "@opentui/core": "^0.4.5",
+    "vue": "^3.5.40",
     "vue-termui": "latest"
   },
   "devDependencies": {
-    "@types/node": "^26.0.0",
-    "@vitejs/plugin-vue": "^6.0.0",
-    "typescript": "~6.0.3",
-    "vite": "^8.0.0"
+    "@types/node": "^26.1.1",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "oxfmt": "^0.60.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.1.5"
   },
   "engines": {
     "node": ">=26.3.0"
   },
-  "packageManager": "pnpm@11.13.1",
-  "publishConfig": {
-    "access": "public"
-  }
+  "packageManager": "pnpm@11.13.1"
 }

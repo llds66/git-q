@@ -1,14 +1,18 @@
-import { createApp } from 'vue-termui'
-import App from './App.vue'
-import { runCli } from './cli.js'
+import { createApp } from "vue-termui"
+import App from "./App.vue"
+import { runCli } from "./cli.js"
 
 try {
   if (await runCli(process.argv.slice(2))) process.exit(0)
 
-  const app = await createApp(App, { repositoryPath: process.argv[2] }, {
-    exitOnCtrlC: true,
-    consoleMode: import.meta.env.PROD ? 'disabled' : 'console-overlay',
-  })
+  const app = await createApp(
+    App,
+    { repositoryPath: process.argv[2] },
+    {
+      exitOnCtrlC: true,
+      consoleMode: import.meta.env.PROD ? "disabled" : "console-overlay",
+    },
+  )
 
   app.mount()
 } catch (error) {
