@@ -1,6 +1,6 @@
 {
   "name": "@llds/git-q",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "本地 Git 仓库分析 TUI 与命令行工具",
   "license": "MIT",
   "author": "llds <858400061@qq.com>",
