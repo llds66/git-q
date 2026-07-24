@@ -55,3 +55,8 @@ git-q /path/to/repository
 ## License
 
 [MIT](LICENSE)
+
+
+## Community
+
+[**LINUX DO 社区**](https://linux.do) (真诚 、友善 、团结 、专业)
