@@ -1,16 +1,9 @@
 <script setup lang="ts">
-import {
-  Box,
-  ProgressBar,
-  TabSelect,
-  Text,
-  computed,
-  onKeyDown,
-  ref,
-  useExit,
-  onMounted,
-} from "vue-termui"
+import { Box, ProgressBar, Text, computed, onKeyDown, ref, useExit, onMounted } from "vue-termui"
 import { analyzeRepository } from "./analytics/analyze.js"
+import ActivityPanel from "./components/ActivityPanel.vue"
+import ContributorsPanel from "./components/ContributorsPanel.vue"
+import OverviewPanel from "./components/OverviewPanel.vue"
 import { theme } from "./theme.js"
 import type { GitReport } from "./types/report.js"
 
@@ -24,14 +17,7 @@ const contributorPage = ref(0)
 const report = ref<GitReport>()
 const error = ref("")
 const progress = ref({ processed: 0, total: 0, percentage: 0 })
-const formatNumber = (value: number) => new Intl.NumberFormat("en-US").format(value)
 const views: Array<typeof view.value> = ["overview", "contributors", "activity"]
-const contributorIdentityWidth = computed(() => (showContributorEmails.value ? 66 : 30))
-const contributorHeader = computed(() =>
-  showContributorEmails.value ? "贡献者（邮箱）" : "贡献者",
-)
-const contributorIdentity = (name: string, email: string) =>
-  showContributorEmails.value ? `${name} (${email})` : name
 const contributorPageSize = 15
 const contributorPageCount = computed(() =>
   report.value ? Math.max(1, Math.ceil(report.value.contributors.length / contributorPageSize)) : 1,
@@ -48,7 +34,11 @@ const appTitle = computed(() =>
     ? `Git Q · ${report.value.repository.name}仓库(${report.value.repository.branch})`
     : "Git Q · 本地 Git 仓库概览",
 )
-const activityTabOptions = [
+const activityTabOptions: Array<{
+  name: string
+  description: string
+  value: typeof activityRange.value
+}> = [
   { name: "最近 30 天", description: "按日统计最近 30 天的提交", value: "30" },
   { name: "最近 7 天", description: "按日统计最近 7 天的提交", value: "7" },
   { name: "全部历史", description: "按月统计全部提交历史", value: "all" },
@@ -207,105 +197,28 @@ onMounted(async () => {
           :content="`${view === 'activity' ? '●' : '○'} 提交活跃度`"
         />
       </Box>
-      <Box
-        v-if="view === 'overview'"
-        flexDirection="column"
-        :border="true"
-        borderColor="#42B883"
-        :paddingX="1"
-      >
-        <Text :content="`贡献者：${report.summary.contributorCount}`" />
-        <Text :content="`提交数：${report.summary.commitCount}`" />
-        <Text :content="`活跃天数：${report.summary.activeDays}`" />
-        <Box flexDirection="row" :gap="1">
-          <Text content="历史代码变更：" />
-          <Text :fg="theme.addition" :content="`+${formatNumber(report.summary.additions)}`" />
-          <Text :fg="theme.danger" :content="`-${formatNumber(report.summary.deletions)}`" />
-        </Box>
-      </Box>
-      <Box
+      <OverviewPanel v-if="view === 'overview'" :report="report" />
+      <ActivityPanel
         v-else-if="view === 'activity'"
-        flexDirection="column"
-        :border="true"
-        borderColor="#42B883"
-        :paddingX="1"
-      >
-        <TabSelect
-          v-model="activityTabIndex"
-          :options="activityTabOptions"
-          :width="72"
-          :tabWidth="24"
-          :showDescription="false"
-          :showScrollArrows="false"
-          :focusable="false"
-          :textColor="theme.muted"
-          :focusedBackgroundColor="theme.surface"
-          :focusedTextColor="theme.primary"
-          :selectedBackgroundColor="theme.surface"
-          :selectedTextColor="theme.selectedText"
-        />
-        <Text
-          :content="`最近 30 天：${countSince(30)} 次提交   最近 7 天：${countSince(7)} 次提交   活跃天数：${report.summary.activeDays}`"
-        />
-        <Text
-          v-if="activityRange === 'all'"
-          :fg="theme.muted"
-          :content="`共 ${activityRows.length} 个月 · 第 ${activityPage + 1}/${activityPageCount} 页`"
-        />
-        <Text
-          v-if="mostActivePoint"
-          :fg="theme.accent"
-          :content="`当前范围最活跃：${mostActivePoint.label}（${mostActivePoint.commits} 次提交）`"
-        />
-        <Text
-          v-if="!activityRows.length"
-          :fg="theme.muted"
-          content="当前时间范围内没有提交记录。"
-        />
-        <Box v-for="point in visibleActivityRows" :key="point.label" flexDirection="row" :gap="1">
-          <Text :fg="theme.muted" :content="point.label.padEnd(8)" />
-          <Text :fg="theme.primary" :content="point.bar" />
-          <Text :content="String(point.commits)" />
-        </Box>
-      </Box>
-      <Box v-else flexDirection="column" :border="true" borderColor="#42B883" :paddingX="1">
-        <Box flexDirection="row">
-          <Box :width="contributorIdentityWidth">
-            <Text :fg="theme.accent" :content="contributorHeader" />
-          </Box>
-          <Box :width="9" justifyContent="flex-end">
-            <Text :fg="theme.accent" content="提交数" />
-          </Box>
-          <Box :width="13" justifyContent="flex-end">
-            <Text :fg="theme.addition" content="新增" />
-          </Box>
-          <Box :width="13" justifyContent="flex-end">
-            <Text :fg="theme.danger" content="删除" />
-          </Box>
-        </Box>
-        <Text
-          :fg="theme.muted"
-          :content="`共 ${report.contributors.length} 位贡献者 · 第 ${contributorPage + 1}/${contributorPageCount} 页`"
-        />
-        <Box
-          v-for="contributor in visibleContributors"
-          :key="`${contributor.name}\u0000${contributor.email}`"
-          flexDirection="row"
-        >
-          <Box :width="contributorIdentityWidth">
-            <Text :content="contributorIdentity(contributor.name, contributor.email)" />
-          </Box>
-          <Box :width="9" justifyContent="flex-end">
-            <Text :content="String(contributor.commits)" />
-          </Box>
-          <Box :width="13" justifyContent="flex-end">
-            <Text :fg="theme.addition" :content="`+${formatNumber(contributor.additions)}`" />
-          </Box>
-          <Box :width="13" justifyContent="flex-end">
-            <Text :fg="theme.danger" :content="`-${formatNumber(contributor.deletions)}`" />
-          </Box>
-        </Box>
-      </Box>
+        :report="report"
+        :range="activityRange"
+        :page="activityPage"
+        :page-count="activityPageCount"
+        :options="activityTabOptions"
+        :recent30="countSince(30)"
+        :recent7="countSince(7)"
+        :rows="activityRows"
+        :visible-rows="visibleActivityRows"
+        :most-active-point="mostActivePoint"
+      />
+      <ContributorsPanel
+        v-else
+        :contributors="report.contributors"
+        :visible-contributors="visibleContributors"
+        :page="contributorPage"
+        :page-count="contributorPageCount"
+        :show-emails="showContributorEmails"
+      />
     </template>
     <Text
       :fg="theme.muted"

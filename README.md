@@ -4,9 +4,9 @@
 
 Git Q 不会上传源代码、提交记录或任何仓库数据；所有分析均在本机完成。
 
-![Git Q 截图](snipaaste/Snipaste-1a.png)
-![Git Q 截图](snipaaste/Snipaste-1b.png)
-![Git Q 截图](snipaaste/Snipaste-1c.png)
+![Git Q 截图](snipaaste/Snipaste_2a.png)
+![Git Q 截图](snipaaste/Snipaste_2b.png)
+![Git Q 截图](snipaaste/Snipaste_2c.png)
 
 ## 功能
 
